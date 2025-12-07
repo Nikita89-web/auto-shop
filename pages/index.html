@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог автозапчастей</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div id="header"></div>
+
+    <main class="container">
+        <h2 class="center page-title">Каталог автозапчастей</h2>
+        <div id="products" class="products"></div>
+
+        <div class="map-section">
+            <h2 class="center" style="color:white; margin:3rem 0 1.5rem">Где нас найти</h2>
+            <div class="map-container">
+                <script type="text/javascript" charset="utf-8" async 
+                    src="https://api-maps.yandex.ru/services/constructor/1.0/js/?um=constructor%3Aa628d4fe1cbeaa7b9e94b48684a2ba9ab4a1c09e1364043d0ee690be1e1c153f&amp;width=100%25&amp;height=450&amp;lang=ru_RU&amp;scroll=true">
+                </script>
+            </div>
+           
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div>
+                <h3>АвтоМаг</h3>
+                <p>Лучшие автозапчасти с доставкой по всей России</p>
+            </div>
+            <div>
+                <h4>Навигация</h4>
+                <a href="/index.html">Каталог</a><br>
+                <a href="/cart.html">Корзина</a><br>
+                <a href="/admin.html">Админ-панель</a>
+            </div>
+            <div>
+                <h4>Контакты</h4>
+                <p>+7 (800) 555-35-35</p>
+                <p>info@avtomag.ru</p>
+                <p>Ростов на дону, ул. Текучева, 187</p>
+            </div>
+            <div>
+                <h4>Мы в соцсетях</h4>
+                <div class="social-links">
+                    <a href="#" class="social-icon">VK</a>
+                    <a href="#" class="social-icon">TG</a>
+                    <a href="#" class="social-icon">WA</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 АвтоМаг. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script src="/script.js"></script>
+    <script>
+        async function loadProducts() {
+            const res = await fetch('/api/parts');
+            const parts = await res.json();
+            document.getElementById('products').innerHTML = parts.map(p => `
+                <div class="product">
+                    <img src="${p.image}" alt="${p.name}">
+                    <div class="product-info">
+                        <h3>${p.name}</h3>
+                        <p class="price">${p.price.toLocaleString()} ₽</p>
+                        <button onclick="addToCart(${p.id})">В корзину</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function addToCart(id) {
+            await fetch('/api/cart/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ partId: id })
+            });
+            updateCartCount();
+            alert('Товар добавлен в корзину!');
+        }
+
+        loadProducts();
+    </script>
+</body>
+</html>

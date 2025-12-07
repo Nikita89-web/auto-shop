@@ -1,0 +1,38 @@
+[
+    {
+        "name": "Тормозные колодки Brembo",
+        "price": 4800,
+        "image": "/images/tormo.jpg",
+        "in_stock": 15
+    },
+    {
+        "name": "Масляный фильтр Mann",
+        "price": 850,
+        "image": "/images/filtr.jpg",
+        "in_stock": 30
+    },
+    {
+        "name": "Амортизатор KYB задний",
+        "price": 6200,
+        "image": "/images/amort.jpg",
+        "in_stock": 8
+    },
+    {
+        "name": "Аккумулятор Varta 60Ah",
+        "price": 7200,
+        "image": "/images/akum.jpg",
+        "in_stock": 12
+    },
+    {
+        "name": "Топливный насос bosch",
+        "price": 1150,
+        "image": "/images/nasos.jpg",
+        "in_stock": 12
+    },
+    {
+        "name": "Катушка зажигания bosch",
+        "price": 1940,
+        "image": "/images/katuchka.jpg",
+        "in_stock": 12
+    }
+]

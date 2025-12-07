@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div id="header"></div>
+    <div class="container">
+        <h1 style="text-align:center; color:white; margin:2rem 0">Админ-панель</h1>
+
+        <div class="admin-grid">
+            <div class="stats-card">
+                <h2>Всего товаров</h2>
+                <h3 id="total-parts">0</h3>
+            </div>
+            <div class="stats-card">
+                <h2>Заказов</h2>
+                <h3 id="total-orders">0</h3>
+            </div>
+            <div class="stats-card">
+                <h2>Выручка</h2>
+                <h3 id="total-revenue">0 ₽</h3>
+            </div>
+            <div class="stats-card">
+                <h2>Пользователей</h2>
+                <h3 id="total-users">0</h3>
+            </div>
+        </div>
+
+        <div style="text-align:center; margin:3rem 0">
+            <button class="admin-btn" onclick="showAddForm()">Добавить товар</button>
+            <button class="admin-btn" style="background:#e74c3c" onclick="location.reload()">Обновить</button>
+        </div>
+
+        <div id="add-form" style="display:none; background:white; padding:2rem; border-radius:20px; margin:2rem 0">
+            <h2>Новый товар</h2>
+            <input type="text" id="name" placeholder="Название">
+            <input type="number" id="price" placeholder="Цена">
+            <input type="text" id="image" placeholder="URL картинки (например: https://...)">
+            <input type="number" id="stock" placeholder="На складе">
+            <button onclick="addPart()">Добавить в каталог</button>
+        </div>
+
+        <h2 style="color:white; margin:2rem 0">Все товары</h2>
+        <div id="admin-products" class="products"></div>
+    </div>
+
+    <script src="/script.js"></script>
+    <script>
+        async function checkAdmin() {
+            const res = await fetch('/api/user');
+            const data = await res.json();
+            if (!data.loggedIn || data.username !== 'admin') {
+                alert('Доступ запрещён');
+                location.href = '/index.html';
+            } else {
+                loadAdminData();
+            }
+        }
+
+        async function loadAdminData() {
+            const [parts, orders, users] = await Promise.all([
+                fetch('/api/parts').then(r => r.json()),
+                fetch('/api/admin/stats').then(r => r.json()),
+                fetch('/api/admin/users').then(r => r.json())
+            ]);
+
+            document.getElementById('total-parts').textContent = parts.length;
+            document.getElementById('total-orders').textContent = orders.count;
+            document.getElementById('total-revenue').textContent = orders.revenue + ' ₽';
+            document.getElementById('total-users').textContent = users;
+
+            const container = document.getElementById('admin-products');
+            container.innerHTML = parts.map(p => `
+                <div class="product">
+                    <img src="${p.image}" alt="${p.name}">
+                    <div class="product-info">
+                        <h3>${p.name}</h3>
+                        <p class="price">${p.price} ₽</p>
+                        <p>На складе: ${p.in_stock}</p>
+                        <button style="background:#e74c3c; margin-top:10px" onclick="deletePart(${p.id})">
+                            Удалить
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showAddForm() {
+            document.getElementById('add-form').style.display = 'block';
+        }
+
+        async function addPart() {
+            const part = {
+                name: document.getElementById('name').value,
+                price: +document.getElementById('price').value,
+                image: document.getElementById('image').value || 'https://via.placeholder.com/300x200',
+                in_stock: +document.getElementById('stock').value || 10
+            };
+            await fetch('/api/admin/part', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(part)
+            });
+            loadAdminData();
+            document.getElementById('add-form').style.display = 'none';
+        }
+
+        async function deletePart(id) {
+            if (confirm('Удалить товар?')) {
+                await fetch(`/api/admin/part/${id}`, { method: 'DELETE' });
+                loadAdminData();
+            }
+        }
+
+        checkAdmin();
+    </script>
+</body>
+</html>

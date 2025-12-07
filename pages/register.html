@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+    <div id="header"></div>
+    <div class="form-container">
+        <h2>Регистрация</h2>
+        <form id="reg-form">
+            <input type="text" name="username" placeholder="Логин" required>
+            <input type="password" name="password" placeholder="Пароль" required>
+            <button type="submit">Зарегистрироваться</button>
+        </form>
+        <p>Уже есть аккаунт? <a href="/login.html">Войти</a></p>
+    </div>
+
+    <script src="/script.js"></script>
+    <script>
+        document.getElementById('reg-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(e.target));
+            const res = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const json = await res.json();
+            if (json.success) location.href = '/index.html';
+            else alert(json.error || 'Ошибка');
+        };
+    </script>
+</body>
+
+</html>

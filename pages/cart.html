@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Корзина</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div id="header"></div>
+
+    <main class="container">
+        <h2 class="center page-title">Ваша корзина</h2>
+        <div id="cart-content"></div>
+
+        
+        <div id="checkout-section" style="text-align:center; margin:3rem 0; display:none">
+            <button id="checkout-btn" class="admin-btn" style="font-size:1.4rem; padding:1rem 3rem">
+                Оформить заказ
+            </button>
+            <p style="margin-top:1rem; color:white; font-size:1.1rem">
+                После оформления заказ будет сохранён в истории
+            </p>
+        </div>
+
+        
+        <div id="success-message" style="display:none; text-align:center; padding:3rem; background:rgba(255,255,255,0.15); border-radius:20px; margin:3rem 0">
+            <h2 style="color:#90ee90">Заказ успешно оформлен!</h2>
+            <p style="font-size:1.5rem; color:white">Номер вашего заказа: <strong id="order-number"></strong></p>
+            <button onclick="location.href='/index.html'" style="margin-top:1rem; padding:1rem 2rem">
+                Вернуться в каталог
+            </button>
+        </div>
+    </main>
+
+    <footer class="site-footer"></footer>
+
+    <script src="/script.js"></script>
+    <script>
+        async function loadCart() {
+            const res = await fetch('/api/cart');
+            const items = await res.json();
+            const div = document.getElementById('cart-content');
+            const checkoutSection = document.getElementById('checkout-section');
+            const successMsg = document.getElementById('success-message');
+
+            if (items.length === 0) {
+                div.innerHTML = '<p class="center" style="color:white; font-size:1.5rem">Корзина пуста</p>';
+                checkoutSection.style.display = 'none';
+                return;
+            }
+
+            let total = 0;
+            div.innerHTML = `
+                <table class="cart-table">
+                    <tr><th>Товар</th><th>Цена</th><th>Кол-во</th><th>Сумма</th><th></th></tr>
+                    ${items.map(item => {
+                        const sum = item.price * item.quantity;
+                        total += sum;
+                        return `<tr>
+                            <td>${item.name}</td>
+                            <td>${item.price.toLocaleString()} ₽</td>
+                            <td>
+                                <button onclick="change(${item.cartId}, 'minus')">-</button>
+                                ${item.quantity}
+                                <button onclick="change(${item.cartId}, 'plus')">+</button>
+                            </td>
+                            <td>${sum.toLocaleString()} ₽</td>
+                            <td><button class="del" onclick="change(${item.cartId}, 'delete')">X</button></td>
+                        </tr>`;
+                    }).join('')}
+                    <tr class="total">
+                        <td colspan="3"><strong>Итого:</strong></td>
+                        <td colspan="2"><strong>${total.toLocaleString()} ₽</strong></td>
+                    </tr>
+                </table>`;
+
+            checkoutSection.style.display = 'block';
+            document.getElementById('checkout-btn').onclick = checkout;
+        }
+
+        async function change(cartId, action) {
+            await fetch('/api/cart/update', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ cartId, action })
+            });
+            loadCart();
+            updateCartCount();
+        }
+
+        async function checkout() {
+            const res = await fetch('/api/cart/checkout', { method: 'POST' });
+            const data = await res.json();
+
+            if (data.success) {
+                document.getElementById('cart-content').innerHTML = '';
+                document.getElementById('checkout-section').style.display = 'none';
+                document.getElementById('success-message').style.display = 'block';
+                document.getElementById('order-number').textContent = data.orderId;
+                updateCartCount();
+            } else {
+                alert('Ошибка оформления заказа');
+            }
+        }
+
+        loadCart();
+    </script>
+</body>
+</html>
